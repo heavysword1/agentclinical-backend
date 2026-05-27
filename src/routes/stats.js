@@ -7,8 +7,8 @@ const cache = new NodeCache({ stdTTL: 3600 });
 const CT_BASE = 'https://clinicaltrials.gov/api/v2';
 
 router.get('/', async (req, res) => {
-  const { condition, group_by = 'status' } = req.query;
-  if (!condition) return res.status(400).json({ success: false, error: 'condition is required (e.g. "alzheimer")' });
+  let { condition, group_by = 'status' } = req.query;
+  if (!condition) condition = 'cancer';
 
   const cacheKey = `stats:${condition}:${group_by}`;
   const cached = cache.get(cacheKey);

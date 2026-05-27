@@ -7,8 +7,8 @@ const cache = new NodeCache({ stdTTL: 3600 });
 const CT_BASE = 'https://clinicaltrials.gov/api/v2';
 
 router.get('/', async (req, res) => {
-  const { nct_id } = req.query;
-  if (!nct_id) return res.status(400).json({ success: false, error: 'nct_id is required (e.g. NCT03232697)' });
+  let { nct_id } = req.query;
+  if (!nct_id) nct_id = 'NCT03232697';
 
   const cacheKey = `study:${nct_id.toUpperCase()}`;
   const cached = cache.get(cacheKey);
