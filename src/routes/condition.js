@@ -12,11 +12,11 @@ router.get('/', async (req, res) => {
     const cached = cache.get(cacheKey);
     if (cached) return res.json(cached);
 
-    const params = { 'query.cond': condition, pageSize: lim, 'fields': 'nctId,briefTitle,overallStatus,phase,leadSponsorName,startDate,completionDate,enrollmentCount,interventions' };
+    const params = { 'query.cond': condition, pageSize: lim};
     if (status) params['filter.overallStatus'] = status;
     if (phase) params['filter.phase'] = phase;
 
-    const { data } = await axios.get('https://clinicaltrials.gov/api/v2/studies', { params, timeout: 15000 });
+    const { data } = await axios.get('https://clinicaltrials.gov/api/v2/studies', { params, timeout: 30000 });
     const studies = data.studies || [];
 
     const result = {
