@@ -9,6 +9,9 @@ const { HTTPFacilitatorClient } = require('@x402/core/server');
 const trialsRouter = require('./routes/trials');
 const studyRouter = require('./routes/study');
 const statsRouter = require('./routes/stats');
+const sponsorRouter = require('./routes/sponsor');
+const conditionRouter = require('./routes/condition');
+const updatesRouter = require('./routes/updates');
 const mcpRouter = require('./routes/mcp');
 
 const app = express();
@@ -77,6 +80,37 @@ try {
         }}}
       },
 
+      'GET /x402/clinical/sponsor': {
+        accepts: [{ scheme: 'exact', price: '$0.005', network: X402_NETWORK, payTo: PAY_TO }],
+        description: 'All clinical trials by a sponsor company. Track a biotech/pharma company complete trial portfolio.',
+        extensions: { bazaar: { info: {
+          description: 'All clinical trials by a sponsor/company from ClinicalTrials.gov. Track biotech and pharma company trial portfolios.',
+          input: { type: 'http', method: 'GET', queryParams: { sponsor: 'Verve Therapeutics', status: 'RECRUITING', limit: '20' },
+            schema: { properties: { sponsor: { type: 'string' }, status: { type: 'string' }, limit: { type: 'string' } }, required: [] } },
+          output: { example: { success: true, sponsor: 'Verve Therapeutics', total: 3, trials: [{ nct_id: 'NCT06164730', title: 'Phase 1 study...', status: 'RECRUITING', phase: ['PHASE1'] }] } }
+        }}}
+      },
+      'GET /x402/clinical/condition': {
+        accepts: [{ scheme: 'exact', price: '$0.005', network: X402_NETWORK, payTo: PAY_TO }],
+        description: 'All clinical trials for a specific medical condition. Get competitive landscape of trials in a disease area.',
+        extensions: { bazaar: { info: {
+          description: 'All clinical trials for a specific disease or condition. Get the competitive landscape — who is running trials, what phases, what drugs.',
+          input: { type: 'http', method: 'GET', queryParams: { condition: 'familial hypercholesterolemia', status: 'RECRUITING', limit: '20' },
+            schema: { properties: { condition: { type: 'string' }, status: { type: 'string' }, phase: { type: 'string' }, limit: { type: 'string' } }, required: [] } },
+          output: { example: { success: true, condition: 'familial hypercholesterolemia', total: 45, trials: [{ nct_id: 'NCT06164730', sponsor: 'Verve Therapeutics', phase: ['PHASE1'] }] } }
+        }}}
+      },
+      'GET /x402/clinical/updates': {
+        accepts: [{ scheme: 'exact', price: '$0.005', network: X402_NETWORK, payTo: PAY_TO }],
+        description: 'Recently updated clinical trials. Monitor for status changes, new results, enrollment updates in any disease area.',
+        extensions: { bazaar: { info: {
+          description: 'Clinical trials recently updated on ClinicalTrials.gov. Filter by condition or sponsor to monitor for status changes and new developments.',
+          input: { type: 'http', method: 'GET', queryParams: { condition: 'cancer', days: '7', limit: '20' },
+            schema: { properties: { condition: { type: 'string' }, sponsor: { type: 'string' }, days: { type: 'string' }, limit: { type: 'string' } }, required: [] } },
+          output: { example: { success: true, since_date: '2026-05-22', count: 15, updated_trials: [{ nct_id: 'NCT12345', last_updated: '2026-05-28', status: 'COMPLETED' }] } }
+        }}}
+      },
+
       'GET /x402/clinical/stats': {
         accepts: [{ scheme: 'exact', price: '$0.005', network: X402_NETWORK, payTo: PAY_TO }],
         description: 'ClinicalTrials.gov — aggregate statistics for a condition: counts by status, phase, and top sponsors.',
@@ -105,6 +139,9 @@ try {
 
 app.use('/x402/clinical/trials', trialsRouter);
 app.use('/x402/clinical/study', studyRouter);
+app.use('/x402/clinical/sponsor', sponsorRouter);
+app.use('/x402/clinical/condition', conditionRouter);
+app.use('/x402/clinical/updates', updatesRouter);
 app.use('/x402/clinical/stats', statsRouter);
 
 app.listen(PORT, () => console.log(`AgentClinical running on port ${PORT}`));
