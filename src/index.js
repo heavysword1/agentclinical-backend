@@ -4,6 +4,7 @@ const cors = require('cors');
 const { paymentMiddleware, x402ResourceServer } = require('@x402/express');
 const { bazaarResourceServerExtension } = require('@x402/extensions');
 const { ExactEvmScheme } = require('@x402/evm/exact/server');
+const { UptoEvmScheme } = require('@x402/evm/upto/server');
 const { HTTPFacilitatorClient } = require('@x402/core/server');
 
 const trialsRouter = require('./routes/trials');
@@ -41,12 +42,13 @@ try {
   const facilitatorClient = new HTTPFacilitatorClient({ url: rawConfig.url, createAuthHeaders: rawConfig.createAuthHeaders });
   const x402Server = new x402ResourceServer(facilitatorClient)
     .register(X402_NETWORK, new ExactEvmScheme())
+    .register(X402_NETWORK, new UptoEvmScheme())
     .registerExtension(bazaarResourceServerExtension);
 
   app.use(paymentMiddleware(
     {
       'GET /x402/clinical/trials': {
-        accepts: [{ scheme: 'exact', price: '$0.005', network: X402_NETWORK, payTo: PAY_TO }],
+        accepts: [{ scheme: 'exact', price: '$0.005', network: X402_NETWORK, payTo: PAY_TO }, { scheme: 'upto', price: '$0.005', network: X402_NETWORK, payTo: PAY_TO }],
         description: 'ClinicalTrials.gov — search clinical trials by condition, intervention, sponsor, status, or phase.',
         extensions: { bazaar: { info: {
           description: 'Search clinical trials from ClinicalTrials.gov. Filter by condition (e.g. diabetes), intervention (e.g. metformin), sponsor, status (RECRUITING/COMPLETED), and phase.',
@@ -66,7 +68,7 @@ try {
       },
 
       'GET /x402/clinical/study': {
-        accepts: [{ scheme: 'exact', price: '$0.005', network: X402_NETWORK, payTo: PAY_TO }],
+        accepts: [{ scheme: 'exact', price: '$0.005', network: X402_NETWORK, payTo: PAY_TO }, { scheme: 'upto', price: '$0.005', network: X402_NETWORK, payTo: PAY_TO }],
         description: 'ClinicalTrials.gov — get full details of a specific trial by NCT ID including eligibility, outcomes, and locations.',
         extensions: { bazaar: { info: {
           description: 'Fetch full clinical trial details including brief/detailed description, eligibility criteria, primary and secondary outcomes, sponsor, collaborators, and trial locations.',
@@ -81,7 +83,7 @@ try {
       },
 
       'GET /x402/clinical/sponsor': {
-        accepts: [{ scheme: 'exact', price: '$0.005', network: X402_NETWORK, payTo: PAY_TO }],
+        accepts: [{ scheme: 'exact', price: '$0.005', network: X402_NETWORK, payTo: PAY_TO }, { scheme: 'upto', price: '$0.005', network: X402_NETWORK, payTo: PAY_TO }],
         description: 'All clinical trials by a sponsor company. Track a biotech/pharma company complete trial portfolio.',
         extensions: { bazaar: { info: {
           description: 'All clinical trials by a sponsor/company from ClinicalTrials.gov. Track biotech and pharma company trial portfolios.',
@@ -91,7 +93,7 @@ try {
         }}}
       },
       'GET /x402/clinical/condition': {
-        accepts: [{ scheme: 'exact', price: '$0.005', network: X402_NETWORK, payTo: PAY_TO }],
+        accepts: [{ scheme: 'exact', price: '$0.005', network: X402_NETWORK, payTo: PAY_TO }, { scheme: 'upto', price: '$0.005', network: X402_NETWORK, payTo: PAY_TO }],
         description: 'All clinical trials for a specific medical condition. Get competitive landscape of trials in a disease area.',
         extensions: { bazaar: { info: {
           description: 'All clinical trials for a specific disease or condition. Get the competitive landscape — who is running trials, what phases, what drugs.',
@@ -101,7 +103,7 @@ try {
         }}}
       },
       'GET /x402/clinical/updates': {
-        accepts: [{ scheme: 'exact', price: '$0.005', network: X402_NETWORK, payTo: PAY_TO }],
+        accepts: [{ scheme: 'exact', price: '$0.005', network: X402_NETWORK, payTo: PAY_TO }, { scheme: 'upto', price: '$0.005', network: X402_NETWORK, payTo: PAY_TO }],
         description: 'Recently updated clinical trials. Monitor for status changes, new results, enrollment updates in any disease area.',
         extensions: { bazaar: { info: {
           description: 'Clinical trials recently updated on ClinicalTrials.gov. Filter by condition or sponsor to monitor for status changes and new developments.',
@@ -112,7 +114,7 @@ try {
       },
 
       'GET /x402/clinical/stats': {
-        accepts: [{ scheme: 'exact', price: '$0.005', network: X402_NETWORK, payTo: PAY_TO }],
+        accepts: [{ scheme: 'exact', price: '$0.005', network: X402_NETWORK, payTo: PAY_TO }, { scheme: 'upto', price: '$0.005', network: X402_NETWORK, payTo: PAY_TO }],
         description: 'ClinicalTrials.gov — aggregate statistics for a condition: counts by status, phase, and top sponsors.',
         extensions: { bazaar: { info: {
           description: 'Clinical trial landscape statistics for any condition. Get total counts, breakdowns by status (recruiting/completed/active), phase distribution, and top sponsors. Answer questions like "How many Alzheimer\'s trials are recruiting right now?"',
